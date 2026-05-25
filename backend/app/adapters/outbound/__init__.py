@@ -1,0 +1,1 @@
+"""Outbound adapters (driven side)."""
