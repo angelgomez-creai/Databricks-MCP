@@ -1,4 +1,5 @@
 import type { Message } from "../types/chat";
+import { MarkdownContent } from "./MarkdownContent";
 
 type Props = {
   message: Message;
@@ -16,10 +17,14 @@ export function MessageBubble({ message }: Props) {
       {showThinking && (
         <details className="thinking-box">
           <summary className="thinking-box__summary">Thinking</summary>
-          <div className="thinking-box__content">{message.thinking}</div>
+          <div className="thinking-box__content">
+            <MarkdownContent content={message.thinking} className="markdown--thinking" />
+          </div>
         </details>
       )}
-      <div className="bubble__content">{message.content}</div>
+      <div className="bubble__content">
+        <MarkdownContent content={message.content} />
+      </div>
     </div>
   );
 }
