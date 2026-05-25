@@ -4,16 +4,17 @@ Application code lives in **`backend/`**, organized as **hexagonal architecture*
 
 ```
 backend/app/
-  domain/              # entities (McpToolDef)
+  domain/              # entities (McpToolDef, ChatMessage)
   application/
-    ports/             # SqlMcpPort, ChatAgentPort, LlmPort
-    services/          # agent_factory (wiring)
+    ports/             # SqlMcpPort, ChatAgentPort, ConversationMemoryPort, LlmPort
+    services/          # agent_factory, chat_service (session memory + agent)
   adapters/
     inbound/http/      # FastAPI (POST /ask)
     inbound/cli/       # CLI
     outbound/databricks/   # SQL MCP
     outbound/ollama/       # Ollama
     outbound/langchain/    # LangChain agent + tools
+    outbound/memory/       # In-memory conversation store
   config/              # settings.env loader
 ```
 
@@ -68,6 +69,9 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). The UI shows in-session messages only; each request sends the latest question to `POST /ask` (no server-side conversation memory).
+Open [http://localhost:5173](http://localhost:5173). The UI keeps messages for display; each `POST /ask` sends `{ query, session_id }`. The backend loads prior user/assistant turns for that `session_id`, passes the full transcript to the agent, then stores the new turn.
+
+- **Clear** in the UI resets the local transcript and generates a new `session_id` (new server-side thread).
+- Conversation memory is **in-memory** on the API process and is lost when the backend restarts.
 
 Run the **backend** on port 8000 before using the chat (`python run.py` from repo root).

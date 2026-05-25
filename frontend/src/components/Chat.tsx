@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { postAsk } from "../api/client";
+import { resetSessionId } from "../session";
 import type { Message } from "../types/chat";
 import { ChatInput } from "./ChatInput";
 import { MessageList } from "./MessageList";
@@ -39,7 +40,10 @@ export function Chat() {
   }, []);
 
   const handleClear = () => {
-    if (!isLoading) setMessages([]);
+    if (!isLoading) {
+      setMessages([]);
+      resetSessionId();
+    }
   };
 
   return (

@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import logging
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from collections.abc import Sequence
+
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.prebuilt import create_react_agent
 
 from app.adapters.outbound.langchain.sql_tool_adapter import build_sql_tools
 from app.application.ports.llm import LlmPort
 from app.application.ports.sql_mcp import SqlMcpPort
 from app.config.settings import Settings
+from app.domain.entities import ChatMessage
 
 logger = logging.getLogger(__name__)
 
@@ -55,15 +58,32 @@ class LangChainAgentAdapter:
             [t.name for t in tools],
         )
 
-    def ask(self, user_query: str) -> str:
-        logger.info("User query: %s", user_query[:200])
+    def _build_messages(
+        self,
+        history: Sequence[ChatMessage] | None,
+        user_query: str,
+    ) -> list[SystemMessage | HumanMessage | AIMessage]:
+        messages: list[SystemMessage | HumanMessage | AIMessage] = [
+            SystemMessage(content=SYSTEM_PROMPT),
+        ]
+        for msg in history or ():
+            if msg.role == "user":
+                messages.append(HumanMessage(content=msg.content))
+            else:
+                messages.append(AIMessage(content=msg.content))
+        messages.append(HumanMessage(content=user_query))
+        return messages
+
+    def ask(
+        self,
+        user_query: str,
+        *,
+        history: Sequence[ChatMessage] | None = None,
+    ) -> str:
+        prior = len(history) if history else 0
+        logger.info("User query: %s (history_turns=%s)", user_query[:200], prior)
         result = self._agent.invoke(
-            {
-                "messages": [
-                    SystemMessage(content=SYSTEM_PROMPT),
-                    HumanMessage(content=user_query),
-                ]
-            },
+            {"messages": self._build_messages(history, user_query)},
             config={"recursion_limit": self._settings.max_agent_recursion},
         )
         messages = result.get("messages") or []

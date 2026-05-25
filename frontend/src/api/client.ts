@@ -1,10 +1,12 @@
+import { getSessionId } from "../session";
+
 const API_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 
 export async function postAsk(query: string): Promise<string> {
   const res = await fetch(`${API_URL}/ask`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query }),
+    body: JSON.stringify({ query, session_id: getSessionId() }),
   });
 
   if (!res.ok) {
