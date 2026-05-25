@@ -14,7 +14,8 @@ backend/app/
     outbound/databricks/   # SQL MCP
     outbound/ollama/       # Ollama
     outbound/langchain/    # LangChain agent + tools
-    outbound/memory/       # In-memory conversation store
+    outbound/memory/       # In-memory agent context (user + assistant only)
+    outbound/transcript/   # SQLite UI transcript (user + thinking + assistant)
   config/              # settings.env loader
 ```
 
@@ -69,9 +70,10 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). The UI keeps messages for display; each `POST /ask` sends `{ query, session_id }`. The backend loads prior user/assistant turns for that `session_id`, passes the full transcript to the agent, then stores the new turn.
+Open [http://localhost:5173](http://localhost:5173). The UI keeps messages for display; each `POST /ask` sends `{ query, session_id }`. The backend loads prior user/assistant turns for that `session_id` (agent memory only), passes them to the agent, then returns `{ answer, thinking }`.
 
-- **Clear** in the UI resets the local transcript and generates a new `session_id` (new server-side thread).
-- Conversation memory is **in-memory** on the API process and is lost when the backend restarts.
+- **Thinking**: tool calls and intermediate reasoning appear in a collapsed **Thinking** box above each assistant reply. Stored in SQLite with role `thinking`; not included in agent memory.
+- **Clear** resets the local UI and generates a new `session_id` (new agent thread and transcript partition).
+- Agent context memory is **in-memory** (lost on API restart). UI transcript is in `backend/data/conversations.db` (configurable via `CONVERSATIONS_DB_PATH`).
 
 Run the **backend** on port 8000 before using the chat (`python run.py` from repo root).

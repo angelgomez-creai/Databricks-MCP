@@ -8,6 +8,15 @@ class AskRequest(BaseModel):
 
 class AskResponse(BaseModel):
     answer: str
+    thinking: str | None = None
+
+
+class TranscriptMessageResponse(BaseModel):
+    id: int
+    session_id: int
+    role: str
+    content: str
+    created_at: str
 
 
 class HealthResponse(BaseModel):

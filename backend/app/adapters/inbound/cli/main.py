@@ -43,9 +43,9 @@ def main() -> None:
 
     print(f"\nUser: {args.query}\n")
     agent = create_chat_agent(settings)
-    answer = agent.ask(args.query)
+    turn = agent.ask(args.query)
     print("\n=== Assistant ===\n")
-    print(answer)
+    print(turn.answer)
 
 
 if __name__ == "__main__":

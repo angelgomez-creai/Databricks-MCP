@@ -17,3 +17,21 @@ class McpToolDef:
 class ChatMessage:
     role: Literal["user", "assistant"]
     content: str
+
+
+@dataclass(frozen=True)
+class AgentTurnResult:
+    answer: str
+    thinking: str = ""
+
+
+TranscriptRole = Literal["user", "assistant", "thinking"]
+
+
+@dataclass(frozen=True)
+class TranscriptMessage:
+    id: int
+    session_id: int
+    role: TranscriptRole
+    content: str
+    created_at: str

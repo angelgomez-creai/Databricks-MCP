@@ -103,6 +103,50 @@ body {
   font-style: italic;
 }
 
+.thinking-box {
+  margin-bottom: 0.5rem;
+  border: 1px solid #3c4048;
+  border-radius: 8px;
+  background: #1a1d24;
+  font-size: 0.8rem;
+}
+
+.thinking-box__summary {
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+  color: #9aa0a6;
+  user-select: none;
+  list-style: none;
+}
+
+.thinking-box__summary::-webkit-details-marker {
+  display: none;
+}
+
+.thinking-box__summary::before {
+  content: "▸ ";
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.thinking-box[open] .thinking-box__summary::before {
+  transform: rotate(90deg);
+}
+
+.thinking-box__summary:hover {
+  color: #c4c7cc;
+}
+
+.thinking-box__content {
+  padding: 0.5rem 0.65rem 0.65rem;
+  border-top: 1px solid #2d3139;
+  color: #b0b4ba;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
 .chat-input {
   display: flex;
   gap: 0.5rem;

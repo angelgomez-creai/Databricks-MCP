@@ -23,10 +23,15 @@ export function Chat() {
     setIsLoading(true);
 
     try {
-      const answer = await postAsk(text);
+      const { answer, thinking } = await postAsk(text);
       setMessages((prev) => [
         ...prev,
-        { id: newId(), role: "assistant", content: answer },
+        {
+          id: newId(),
+          role: "assistant",
+          content: answer,
+          ...(thinking ? { thinking } : {}),
+        },
       ]);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Request failed";

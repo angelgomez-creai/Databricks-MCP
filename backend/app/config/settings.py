@@ -48,6 +48,7 @@ class Settings:
     default_user_query: str
     api_host: str
     api_port: int
+    conversations_db_path: Path
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -56,7 +57,7 @@ class Settings:
             ollama_host=_env("OLLAMA_HOST", "http://localhost:11434"),
             ollama_model=_env("OLLAMA_MODEL", "qwen3.5:9b"),
             max_agent_recursion=int(_env("MAX_AGENT_RECURSION", "12") or "12"),
-            max_poll_attempts=int(_env("MAX_POLL_ATTEMPTS", "60") or "60"),
+            max_poll_attempts=int(_env("MAX_POLL_ATTEMPTS", "5") or "5"),
             poll_interval_seconds=float(_env("POLL_INTERVAL_SECONDS", "2.0") or "2.0"),
             default_user_query=_env(
                 "DEFAULT_USER_QUERY",
@@ -64,6 +65,10 @@ class Settings:
             ),
             api_host=_env("API_HOST", "127.0.0.1"),
             api_port=int(_env("API_PORT", "8000") or "8000"),
+            conversations_db_path=Path(
+                _env("CONVERSATIONS_DB_PATH")
+                or str(_BACKEND_ROOT / "data" / "conversations.db")
+            ),
         )
 
 

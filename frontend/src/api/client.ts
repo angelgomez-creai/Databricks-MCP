@@ -2,7 +2,12 @@ import { getSessionId } from "../session";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 
-export async function postAsk(query: string): Promise<string> {
+export type AskResult = {
+  answer: string;
+  thinking?: string;
+};
+
+export async function postAsk(query: string): Promise<AskResult> {
   const res = await fetch(`${API_URL}/ask`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -20,6 +25,8 @@ export async function postAsk(query: string): Promise<string> {
     throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
   }
 
-  const data: { answer: string } = await res.json();
-  return data.answer;
+  const data: { answer: string; thinking?: string | null } = await res.json();
+  const thinking =
+    data.thinking && data.thinking.trim() ? data.thinking.trim() : undefined;
+  return { answer: data.answer, thinking };
 }

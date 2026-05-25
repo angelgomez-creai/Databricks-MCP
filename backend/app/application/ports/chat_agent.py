@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Protocol
 
-from app.domain.entities import ChatMessage
+from app.domain.entities import AgentTurnResult, ChatMessage
 
 
 class ChatAgentPort(Protocol):
@@ -14,4 +14,4 @@ class ChatAgentPort(Protocol):
         user_query: str,
         *,
         history: Sequence[ChatMessage] | None = None,
-    ) -> str: ...
+    ) -> AgentTurnResult: ...
